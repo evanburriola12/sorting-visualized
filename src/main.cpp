@@ -5,7 +5,6 @@
 #include <cmath>
 
 #include <BubbleSort.h>
-
 int main()
 {
     // Create the main window
@@ -26,7 +25,7 @@ int main()
     const unsigned int sampleRate = 44100;
     const double frequency = 440.0; // Hz
     const double amplitude = 30000.0; // 16-bit range
-    const double duration = 0.1; // seconds
+    const double duration = 2; // seconds
 
     std::vector<sf::Int16> samples;
     unsigned int totalSamples = duration * sampleRate;
@@ -45,7 +44,7 @@ int main()
 
     // Play the sound
     sf::Sound sound;
-    sound.setVolume(20);
+    sound.setVolume(30);
     sound.setBuffer(buffer);
     // Start the game loop
     while (window.isOpen())
@@ -63,7 +62,7 @@ int main()
             // Update the view to the new size of the window
             for(size_t i = 0; i < data.size(); i++){
                 auto rectangle = data.at(i);
-                rectangle.setFillColor(sf::Color::Green); // Set fill color to green
+                rectangle.setFillColor(sf::Color::Cyan); // Set fill color to green
                 rectangle.setOutlineColor(sf::Color::Red); // Set outline color to red
                 rectangle.setOutlineThickness(1.f); // Set outline thickness to 5 pixels
                 rectangle.setPosition(12.f*i, window.getSize().y - rectangle.getSize().y); // Set the position
@@ -93,8 +92,7 @@ int main()
                     // SWAPS THE DATA
                     rect_1->setSize(sf::Vector2(rect_2->getSize().x,rect_2->getSize().y));
                     rect_2->setSize(temp);
-                    // std::swap(data.at(j), data.at(j + 1));
-                    sound.setPitch(2);
+                    sound.setPitch(rect_2->getSize().y * 0.002);
                     swapped = true;
                     if(swapped){
                         for(auto& r:data){
@@ -104,15 +102,44 @@ int main()
                         window.display();
                         sound.play();
                     }
-                    sf::sleep(sf::Time(sf::seconds(0.01)));
+                    sf::sleep(sf::Time(sf::seconds(0.003)));
                     sound.stop();
                     window.clear();
                 }
             }
             // If no two elements were swapped by inner loop, then the array is sorted
             if (!swapped){
-                break;
                 sound.stop();
+                data.at(0).setFillColor(sf::Color::Green);
+                window.draw(data.at(0));
+                window.display();
+                sf::sleep(sf::Time(sf::seconds(0.005)));
+                for(size_t i = 1; i < data.size(); i++){
+                    sf::RectangleShape* prev = &data.at(i-1);
+                    prev->setFillColor(sf::Color::Cyan);
+                    sf::RectangleShape* r = &data.at(i);
+                    r->setFillColor(sf::Color::Green);
+                    for(auto& r:data){
+                        window.draw(r);
+                    }
+                    sound.setPitch(r->getSize().y * 0.002);
+                    window.display();
+                    sound.play();
+
+                    sf::sleep(sf::Time(sf::seconds(0.01)));
+                    sound.stop();
+                    window.clear();
+                }
+                while(true){
+                    while (window.pollEvent(event))
+                    {
+                        // Close window: exit
+                        if (event.type == sf::Event::Closed){
+                            window.close();
+                            return EXIT_SUCCESS;
+                        }
+                    }
+                }
             }
         }        
     }
